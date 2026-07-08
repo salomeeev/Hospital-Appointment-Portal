@@ -143,8 +143,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # CSRF & Session Security Settings
 # Required to fix CSRF verification failures in Django Admin
 CSRF_TRUSTED_ORIGINS = [
-    'http://localhost:8000',
-    'http://127.0.0.1:8000',
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "https://*.onrender.com",
 ]
 
 # Ensure CSRF cookie is accessible to admin forms
