@@ -1,6 +1,5 @@
-#!/opt/render/project/src/.venv/bin/python
-# If not using virtualenv directly, run standard bash commands:
-# Exit on error
+#!/usr/bin/env bash
+
 set -o errexit
 
 echo "Installing project dependencies..."
