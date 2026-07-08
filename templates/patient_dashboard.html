@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Patient Dashboard | CarePulse{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row g-4">
+        <!-- Patient Info Sidebar -->
+        <div class="col-lg-4">
+            <div class="dashboard-sidebar">
+                <div class="dashboard-user-card">
+                    <div class="dashboard-user-avatar">
+                        {{ user.first_name|slice:":1"|default:user.username|slice:":1"|upper }}
+                    </div>
+                    <h3 class="h4 mb-1">{{ user.get_full_name|default:user.username }}</h3>
+                    <p class="text-muted small mb-0"><i class="fa-solid fa-envelope me-1"></i>{{ user.email }}</p>
+                </div>
+                
+                <div class="mb-4">
+                    <h5 class="h6 text-teal border-bottom pb-2 mb-3"><i class="fa-solid fa-address-card me-2"></i>Medical Profile</h5>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2 d-flex justify-content-between">
+                            <span class="text-muted">Phone:</span>
+                            <span class="fw-semibold text-dark">{{ user.patient_profile.phone }}</span>
+                        </li>
+                        <li class="mb-2 d-flex justify-content-between">
+                            <span class="text-muted">Date of Birth:</span>
+                            <span class="fw-semibold text-dark">{{ user.patient_profile.date_of_birth }}</span>
+                        </li>
+                        <li class="mb-2 d-flex justify-content-between">
+                            <span class="text-muted">Gender:</span>
+                            <span class="fw-semibold text-dark">{{ user.patient_profile.gender }}</span>
+                        </li>
+                        <li class="d-flex flex-column">
+                            <span class="text-muted mb-1">Residential Address:</span>
+                            <span class="small bg-light p-2 rounded text-dark border">{{ user.patient_profile.address }}</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="d-grid mt-4">
+                    <a href="{% url 'book_appointment' %}" class="btn btn-teal">
+                        <i class="fa-solid fa-calendar-plus me-2"></i>New Appointment
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointment Log Panel -->
+        <div class="col-lg-8">
+            <div class="card border-0 glass-card p-4">
+                <h2 class="h3 mb-4"><i class="fa-solid fa-hospital-user text-teal me-2"></i>Your Consultation Records</h2>
+
+                <!-- Tabs navigation -->
+                <ul class="nav nav-pills mb-4 gap-2" id="dashboard-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="dept-pill active" id="upcoming-tab" data-bs-toggle="pill" data-bs-target="#upcoming" type="button" role="tab" aria-controls="upcoming" aria-selected="true">
+                            <i class="fa-solid fa-calendar-day me-2"></i>Upcoming ({{ upcoming_appointments.count }})
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="dept-pill" id="past-tab" data-bs-toggle="pill" data-bs-target="#past" type="button" role="tab" aria-controls="past" aria-selected="false">
+                            <i class="fa-solid fa-clock-rotate-left me-2"></i>Past Consultations ({{ past_appointments.count }})
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tabs content -->
+                <div class="tab-content" id="dashboard-tabs-content">
+                    
+                    <!-- UPCOMING TAB -->
+                    <div class="tab-pane fade show active" id="upcoming" role="tabpanel" aria-labelledby="upcoming-tab">
+                        {% if upcoming_appointments %}
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Appointment ID</th>
+                                            <th>Doctor Name</th>
+                                            <th>Date</th>
+                                            <th>Time Slot</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for appt in upcoming_appointments %}
+                                            <tr>
+                                                <td><span class="fw-bold">#{{ appt.id }}</span></td>
+                                                <td>
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <i class="fa-solid fa-user-doctor text-teal"></i>
+                                                        <div>
+                                                            <div class="fw-bold">Dr. {{ appt.doctor.name }}</div>
+                                                            <div class="small text-muted">{{ appt.doctor.department }}</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>{{ appt.appointment_date }}</td>
+                                                <td><span class="badge bg-light text-dark border"><i class="fa-regular fa-clock text-primary me-1"></i>{{ appt.time_slot }}</span></td>
+                                                <td>
+                                                    {% if appt.status == 'Pending' %}
+                                                        <span class="badge bg-warning text-dark"><i class="fa-solid fa-spinner fa-spin me-1"></i>Pending</span>
+                                                    {% else %}
+                                                        <span class="badge bg-success"><i class="fa-solid fa-circle-check me-1"></i>Confirmed</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="fa-solid fa-calendar-xmark text-teal display-3 mb-3"></i>
+                                <h4 class="h5 text-secondary">No Upcoming Appointments</h4>
+                                <p class="text-muted small mb-3">You don't have any scheduled appointments. Need a checkup?</p>
+                                <a href="{% url 'book_appointment' %}" class="btn btn-sm btn-teal">Schedule One Now</a>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- PAST TAB -->
+                    <div class="tab-pane fade" id="past" role="tabpanel" aria-labelledby="past-tab">
+                        {% if past_appointments %}
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Doctor Name</th>
+                                            <th>Date</th>
+                                            <th>Status</th>
+                                            <th>Medical Report</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for appt in past_appointments %}
+                                            <tr>
+                                                <td><span class="fw-bold">#{{ appt.id }}</span></td>
+                                                <td>
+                                                    <div>
+                                                        <span class="fw-bold d-block">Dr. {{ appt.doctor.name }}</span>
+                                                        <span class="small text-muted">{{ appt.doctor.department }}</span>
+                                                    </div>
+                                                </td>
+                                                <td>{{ appt.appointment_date }}</td>
+                                                <td>
+                                                    {% if appt.status == 'Completed' %}
+                                                        <span class="badge bg-secondary"><i class="fa-solid fa-check-double me-1"></i>Completed</span>
+                                                    {% else %}
+                                                        <span class="badge bg-danger"><i class="fa-solid fa-circle-xmark me-1"></i>Cancelled</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if appt.status == 'Completed' and appt.medical_report %}
+                                                        <button type="button" class="btn btn-sm btn-outline-teal d-flex align-items-center gap-1" 
+                                                                data-bs-toggle="modal" data-bs-target="#reportModal{{ appt.id }}">
+                                                            <i class="fa-solid fa-file-invoice-dollar"></i> View Report
+                                                        </button>
+
+                                                        <!-- Report Modal -->
+                                                        <div class="modal fade" id="reportModal{{ appt.id }}" tabindex="-1" aria-labelledby="reportModalLabel{{ appt.id }}" aria-hidden="true">
+                                                            <div class="modal-dialog modal-dialog-centered">
+                                                                <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                                                                    <div class="modal-header bg-teal text-white border-0 py-3" style="border-top-left-radius: 16px; border-top-right-radius: 16px;">
+                                                                        <h5 class="modal-title" id="reportModalLabel{{ appt.id }}"><i class="fa-solid fa-file-prescription me-2"></i>Medical Record #{{ appt.medical_report.id }}</h5>
+                                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                    </div>
+                                                                    <div class="modal-body p-4">
+                                                                        <div class="border-bottom pb-3 mb-3">
+                                                                            <p class="mb-1 text-muted small">Consultation for <strong>{{ appt.patient_name }}</strong></p>
+                                                                            <p class="mb-1 text-muted small">Practioner: <strong>Dr. {{ appt.doctor.name }}</strong></p>
+                                                                            <p class="mb-0 text-muted small">Date of Report: <strong>{{ appt.medical_report.report_date }}</strong></p>
+                                                                        </div>
+                                                                        
+                                                                        <div class="mb-3">
+                                                                            <label class="fw-bold text-teal d-block mb-1 small text-uppercase">Symptoms & Clinical Notes</label>
+                                                                            <div class="p-3 bg-light rounded text-secondary small border">{{ appt.medical_report.consultation_notes|linebreaks }}</div>
+                                                                        </div>
+
+                                                                        <div class="mb-3">
+                                                                            <label class="fw-bold text-teal d-block mb-1 small text-uppercase">Diagnosis</label>
+                                                                            <div class="p-3 bg-light rounded text-secondary small border font-monospace">{{ appt.medical_report.diagnosis|linebreaks }}</div>
+                                                                        </div>
+
+                                                                        <div class="mb-0">
+                                                                            <label class="fw-bold text-teal d-block mb-1 small text-uppercase">Prescription & Medication</label>
+                                                                            <div class="p-3 bg-teal-light text-teal rounded small border border-teal-subtle fw-semibold">{{ appt.medical_report.prescription|linebreaks }}</div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="modal-footer border-0">
+                                                                        <button type="button" class="btn btn-teal w-100 py-2" data-bs-dismiss="modal">Close Report</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    {% else %}
+                                                        <span class="text-muted small">No report available</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="fa-solid fa-clock text-teal display-3 mb-3"></i>
+                                <h4 class="h5 text-secondary">No Past Records Found</h4>
+                                <p class="text-muted small">You don't have any past appointment histories logged.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

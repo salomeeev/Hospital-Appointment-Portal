@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Attach Medical Report | CarePulse{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 glass-card p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <i class="fa-solid fa-file-invoice-dollar text-teal display-4 mb-3"></i>
+                    <h1 class="h2">Write Medical Consultation Report</h1>
+                    <p class="text-muted">Enter consultation notes, diagnosis, and prescription details. Submitting this form will automatically mark the appointment status as Completed.</p>
+                </div>
+
+                <!-- Consultation Overview Info -->
+                <div class="alert alert-light border rounded-3 p-3 mb-4">
+                    <h5 class="h6 text-teal border-bottom pb-2 mb-2"><i class="fa-solid fa-circle-info me-2"></i>Consultation Reservation Summary</h5>
+                    <div class="row g-2 small">
+                        <div class="col-sm-6"><strong>Appointment Reference:</strong> #{{ appointment.id }}</div>
+                        <div class="col-sm-6"><strong>Consultation Date:</strong> {{ appointment.appointment_date }}</div>
+                        <div class="col-sm-6"><strong>Patient Name:</strong> {{ appointment.patient_name }}</div>
+                        <div class="col-sm-6"><strong>Consulting Doctor:</strong> Dr. {{ appointment.doctor.name }} ({{ appointment.doctor.department }})</div>
+                    </div>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger shadow-sm border-0 rounded-3 mb-4" role="alert">
+                            {% for error in form.non_field_errors %}
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="fa-solid fa-circle-exclamation text-danger"></i>
+                                    <span>{{ error }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.consultation_notes.id_for_label }}" class="form-label fw-bold">1. Symptoms & Consultation Notes</label>
+                        {{ form.consultation_notes }}
+                        {% if form.consultation_notes.errors %}
+                            <div class="text-danger small mt-1">{% for error in form.consultation_notes.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.diagnosis.id_for_label }}" class="form-label fw-bold">2. Clinical Diagnosis</label>
+                        {{ form.diagnosis }}
+                        {% if form.diagnosis.errors %}
+                            <div class="text-danger small mt-1">{% for error in form.diagnosis.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.prescription.id_for_label }}" class="form-label fw-bold">3. Prescribed Medications & Instructions</label>
+                        {{ form.prescription }}
+                        {% if form.prescription.errors %}
+                            <div class="text-danger small mt-1">{% for error in form.prescription.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-grid gap-2 pt-2">
+                        <button type="submit" class="btn btn-teal btn-lg"><i class="fa-solid fa-file-circle-check me-2"></i>Save Report & Finalize Consultation</button>
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">Cancel and Return</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

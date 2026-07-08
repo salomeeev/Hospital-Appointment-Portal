@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Patient Registration | CarePulse{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 glass-card p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <i class="fa-solid fa-user-plus text-teal display-4 mb-3"></i>
+                    <h1 class="h3">Patient Account Registration</h1>
+                    <p class="text-muted">Create a CarePulse account to book consultations and track health reports.</p>
+                </div>
+
+                <form method="post" id="registration-form" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger shadow-sm border-0 rounded-3 mb-4" role="alert">
+                            {% for error in form.non_field_errors %}
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="fa-solid fa-circle-exclamation text-danger"></i>
+                                    <span>{{ error }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Credentials section -->
+                    <h4 class="h6 border-bottom pb-2 mb-3 text-teal"><i class="fa-solid fa-shield-halved me-2"></i>Account Security Details</h4>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="{{ form.username.id_for_label }}" class="form-label fw-bold">Username</label>
+                            {{ form.username }}
+                            {% if form.username.errors %}
+                                <div class="text-danger small mt-1">{% for error in form.username.errors %}{{ error }}{% endfor %}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.password.id_for_label }}" class="form-label fw-bold">Password</label>
+                            {{ form.password }}
+                            {% if form.password.errors %}
+                                <div class="text-danger small mt-1">{% for error in form.password.errors %}{{ error }}{% endfor %}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Personal Information section -->
+                    <h4 class="h6 border-bottom pb-2 mb-3 text-teal"><i class="fa-solid fa-user me-2"></i>Patient Personal Information</h4>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.first_name.id_for_label }}" class="form-label fw-bold">First Name</label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                                <div class="text-danger small mt-1">{% for error in form.first_name.errors %}{{ error }}{% endfor %}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.last_name.id_for_label }}" class="form-label fw-bold">Last Name</label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                                <div class="text-danger small mt-1">{% for error in form.last_name.errors %}{{ error }}{% endfor %}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.email.id_for_label }}" class="form-label fw-bold">Email Address</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-1">{% for error in form.email.errors %}{{ error }}{% endfor %}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.phone.id_for_label }}" class="form-label fw-bold">Phone Number</label>
+                            {{ form.phone }}
+                            <div class="form-text small">Enter 10-15 digit numeric format</div>
+                            {% if form.phone.errors %}
+                                <div class="text-danger small id-phone-error mt-1">{% for error in form.phone.errors %}{{ error }}{% endfor %}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="{{ form.date_of_birth.id_for_label }}" class="form-label fw-bold">Date of Birth</label>
+                            {{ form.date_of_birth }}
+                            {% if form.date_of_birth.errors %}
+                                <div class="text-danger small id-dob-error mt-1">{% for error in form.date_of_birth.errors %}{{ error }}{% endfor %}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.gender.id_for_label }}" class="form-label fw-bold">Gender</label>
+                            {{ form.gender }}
+                            {% if form.gender.errors %}
+                                <div class="text-danger small mt-1">{% for error in form.gender.errors %}{{ error }}{% endfor %}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.address.id_for_label }}" class="form-label fw-bold">Residential Address</label>
+                        {{ form.address }}
+                        {% if form.address.errors %}
+                            <div class="text-danger small mt-1">{% for error in form.address.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-grid pt-3">
+                        <button type="submit" class="btn btn-teal btn-lg py-3"><i class="fa-solid fa-user-check me-2"></i>Complete Registration</button>
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <p class="small text-muted mb-0">Already registered? <a href="{% url 'login' %}" class="text-teal fw-semibold">Sign in here</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Simple frontend verification rules -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('registration-form');
+    const phoneInput = document.getElementById('id_phone');
+    const dobInput = document.getElementById('id_date_of_birth');
+
+    form.addEventListener('submit', function(e) {
+        let hasErrors = false;
+
+        // 1. Phone validation
+        const phoneVal = phoneInput.value.replace(/\D/g, '');
+        if (phoneVal.length < 10 || phoneVal.length > 15) {
+            e.preventDefault();
+            phoneInput.classList.add('is-invalid');
+            hasErrors = true;
+            alert("Phone number must contain between 10 to 15 digits.");
+        } else {
+            phoneInput.classList.remove('is-invalid');
+        }
+
+        // 2. Date of birth validation (past date)
+        if (dobInput.value) {
+            const dob = new Date(dobInput.value);
+            const today = new Date();
+            if (dob >= today) {
+                e.preventDefault();
+                dobInput.classList.add('is-invalid');
+                hasErrors = true;
+                alert("Date of birth must be in the past.");
+            } else {
+                dobInput.classList.remove('is-invalid');
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

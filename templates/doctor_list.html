@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Browse Specialized Doctors | CarePulse{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row mb-5 text-center">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="display-5 mb-3">Our Specialized Doctors</h1>
+            <p class="text-muted lead">Search and filter active doctors to find the perfect specialist for your consultation. View schedules and fees transparently.</p>
+        </div>
+    </div>
+
+    <!-- Search & Filter Control Panel -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-4 col-md-5">
+            <div class="input-group input-group-lg shadow-sm border-0 rounded-3">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input type="text" id="doctor-search" class="form-control border-start-0 ps-0 placeholder-sm" placeholder="Search by name or specialty...">
+            </div>
+        </div>
+        <div class="col-lg-8 col-md-7">
+            <div class="d-flex flex-wrap gap-2 justify-content-md-end" id="dept-filter-group">
+                <button type="button" class="dept-pill active" data-dept="all">All Specialties</button>
+                {% for dept in departments %}
+                    <button type="button" class="dept-pill" data-dept="{{ dept }}">{{ dept }}</button>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctor Cards Grid -->
+    <div class="row g-4" id="doctors-grid">
+        {% for doctor in doctors %}
+            <div class="col-lg-4 col-md-6 doctor-card-item" data-name="{{ doctor.name|lower }}" data-specialization="{{ doctor.specialization|lower }}" data-dept="{{ doctor.department }}">
+                <div class="card h-100 border-0 glass-card p-4">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="dashboard-user-avatar m-0">
+                            {{ doctor.name|slice:":1" }}
+                        </div>
+                        <div>
+                            <h4 class="h5 mb-1 text-secondary">Dr. {{ doctor.name }}</h4>
+                            <span class="dept-badge mb-1">
+                                {% if doctor.department == "Cardiology" %}❤️
+                                {% elif doctor.department == "Pediatrics" %}👶
+                                {% elif doctor.department == "Orthopedics" %}🦴
+                                {% elif doctor.department == "Neurology" %}🧠
+                                {% elif doctor.department == "General Medicine" %}🩺
+                                {% elif doctor.department == "Dermatology" %}🧴
+                                {% elif doctor.department == "Ophthalmology" %}👁️
+                                {% elif doctor.department == "Psychiatry" %}💬
+                                {% elif doctor.department == "Gastroenterology" %}🫃
+                                {% elif doctor.department == "ENT" %}👂
+                                {% else %}🏥
+                                {% endif %}
+                                {{ doctor.department }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <p class="small text-muted mb-2"><i class="fa-solid fa-stethoscope text-teal me-2"></i>Specialty: <strong>{{ doctor.specialization }}</strong></p>
+                        <p class="small text-muted mb-2"><i class="fa-solid fa-calendar-days text-teal me-2"></i>Available: <strong class="text-dark">{{ doctor.available_days }}</strong></p>
+                        <p class="small text-muted mb-0"><i class="fa-solid fa-dollar-sign text-teal me-2"></i>Consultation Fee: <strong class="text-success">${{ doctor.consultation_fee }}</strong></p>
+                    </div>
+
+                    <div class="border-top pt-3 mt-auto">
+                        <a href="{% url 'book_appointment' %}?doctor_id={{ doctor.id }}" class="btn btn-teal w-100">
+                            <i class="fa-solid fa-calendar-check me-2"></i>Book Appointment
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <div class="card border-0 glass-card p-5 max-width-md mx-auto">
+                    <i class="fa-solid fa-user-doctor-slash text-teal display-3 mb-3"></i>
+                    <h3 class="h4">No Active Doctors Found</h3>
+                    <p class="text-muted mb-0">Our hospital administration is currently onboarding new healthcare professionals. Please check back later.</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Dynamic JS "No Match" Placeholder Card -->
+    <div class="row g-4 mt-1 d-none" id="no-match-card">
+        <div class="col-12 text-center py-5">
+            <div class="card border-0 glass-card p-5 max-width-md mx-auto">
+                <i class="fa-solid fa-circle-question text-teal display-3 mb-3"></i>
+                <h3 class="h4">No matching specialists found</h3>
+                <p class="text-muted mb-0">Try adjusting your search criteria or choosing a different specialty filter category.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Live Doctor Filter Script -->
+<script src="{% static 'js/filter_doctors.js' %}"></script>
+{% endblock %}

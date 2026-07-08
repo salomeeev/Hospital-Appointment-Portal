@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Staff Portal | CarePulse Administration{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Header Summary -->
+    <div class="row align-items-center mb-5 g-3">
+        <div class="col-md-8">
+            <h1 class="display-6"><i class="fa-solid fa-user-shield text-teal me-2"></i>Staff Portal</h1>
+            <p class="text-muted">Manage doctor consultation schedules, review patient reservation reasons, and authorize bookings.</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <span class="badge bg-teal-light text-teal border border-teal-subtle px-3 py-2 rounded-pill">
+                <i class="fa-solid fa-clock-rotate-left me-1"></i> Operations Console
+            </span>
+        </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="card border-0 glass-card p-4 mb-4">
+        <h4 class="h6 mb-3 text-secondary"><i class="fa-solid fa-filter me-2 text-teal"></i>Filter Reservations</h4>
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="doctor" class="form-label small fw-bold">Doctor</label>
+                <select name="doctor" id="doctor" class="form-select">
+                    <option value="">All Doctors</option>
+                    {% for doc in doctors %}
+                        <option value="{{ doc.id }}" {% if request.GET.doctor == doc.id|stringformat:"i" %}selected{% endif %}>Dr. {{ doc.name }} ({{ doc.department }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="status" class="form-label small fw-bold">Status</label>
+                <select name="status" id="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for status_choice in statuses %}
+                        <option value="{{ status_choice }}" {% if request.GET.status == status_choice %}selected{% endif %}>{{ status_choice }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-teal w-100"><i class="fa-solid fa-filter me-2"></i>Apply Filters</button>
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary w-50">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Reservations Table -->
+    <div class="card border-0 glass-card p-4">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h3 class="h5 mb-0">Patient Appointments ({{ appointments.count }})</h3>
+        </div>
+
+        {% if appointments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient Information</th>
+                            <th>Doctor / Specialty</th>
+                            <th>Date / Slot</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th class="text-center" style="width: 220px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in appointments %}
+                            <tr>
+                                <td><span class="fw-bold">#{{ appt.id }}</span></td>
+                                <td>
+                                    <div class="fw-semibold">{{ appt.patient_name }}</div>
+                                    <div class="small text-muted"><i class="fa-solid fa-phone me-1"></i>{{ appt.phone }}</div>
+                                    <div class="small text-muted"><i class="fa-solid fa-user-circle me-1"></i>User: @{{ appt.patient.user.username }}</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">Dr. {{ appt.doctor.name }}</div>
+                                    <div class="small text-teal">{{ appt.doctor.department }}</div>
+                                </td>
+                                <td>
+                                    <div>{{ appt.appointment_date }}</div>
+                                    <div class="small"><span class="badge bg-light text-dark border"><i class="fa-regular fa-clock text-primary me-1"></i>{{ appt.time_slot }}</span></div>
+                                </td>
+                                <td>
+                                    <span class="d-inline-block text-truncate small text-secondary" style="max-width: 150px;" title="{{ appt.reason }}">
+                                        {{ appt.reason }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if appt.status == 'Pending' %}
+                                        <span class="badge bg-warning text-dark"><i class="fa-solid fa-spinner fa-spin me-1"></i>Pending</span>
+                                    {% elif appt.status == 'Confirmed' %}
+                                        <span class="badge bg-success"><i class="fa-solid fa-circle-check me-1"></i>Confirmed</span>
+                                    {% elif appt.status == 'Completed' %}
+                                        <span class="badge bg-secondary"><i class="fa-solid fa-circle-check me-1"></i>Completed</span>
+                                    {% else %}
+                                        <span class="badge bg-danger"><i class="fa-solid fa-circle-xmark me-1"></i>Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-column gap-2">
+                                        {% if appt.status == 'Pending' %}
+                                            <div class="d-flex gap-1">
+                                                <form action="{% url 'update_appointment_status' appt.id %}" method="post" class="flex-grow-1">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="confirm">
+                                                    <button type="submit" class="btn btn-sm btn-success w-100">Confirm</button>
+                                                </form>
+                                                <form action="{% url 'update_appointment_status' appt.id %}" method="post" class="flex-grow-1">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="cancel">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger w-100">Cancel</button>
+                                                </form>
+                                            </div>
+                                        {% elif appt.status == 'Confirmed' %}
+                                            <div class="d-flex gap-1">
+                                                <form action="{% url 'update_appointment_status' appt.id %}" method="post" class="flex-grow-1">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="complete">
+                                                    <button type="submit" class="btn btn-sm btn-teal w-100">Complete</button>
+                                                </form>
+                                                <form action="{% url 'update_appointment_status' appt.id %}" method="post" class="flex-grow-1">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="cancel">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger w-100">Cancel</button>
+                                                </form>
+                                            </div>
+                                        {% elif appt.status == 'Completed' %}
+                                            {% if appt.medical_report %}
+                                                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#adminReportModal{{ appt.id }}">
+                                                    <i class="fa-solid fa-file-invoice me-1"></i> View Report
+                                                </button>
+
+                                                <!-- Report Modal -->
+                                                <div class="modal fade" id="adminReportModal{{ appt.id }}" tabindex="-1" aria-hidden="true">
+                                                    <div class="modal-dialog modal-dialog-centered">
+                                                        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                                                            <div class="modal-header bg-teal text-white border-0 py-3" style="border-top-left-radius: 16px; border-top-right-radius: 16px;">
+                                                                <h5 class="modal-title"><i class="fa-solid fa-file-prescription me-2"></i>Medical Record #{{ appt.medical_report.id }}</h5>
+                                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                            </div>
+                                                            <div class="modal-body p-4">
+                                                                <div class="border-bottom pb-3 mb-3">
+                                                                    <p class="mb-1 text-muted small">Patient Name: <strong>{{ appt.patient_name }}</strong></p>
+                                                                    <p class="mb-1 text-muted small">Authorized Doctor: <strong>Dr. {{ appt.doctor.name }}</strong></p>
+                                                                    <p class="mb-0 text-muted small">Date of Report: <strong>{{ appt.medical_report.report_date }}</strong></p>
+                                                                </div>
+                                                                
+                                                                <div class="mb-3">
+                                                                    <label class="fw-bold text-teal d-block mb-1 small text-uppercase">Clinical Notes</label>
+                                                                    <div class="p-3 bg-light rounded text-secondary small border">{{ appt.medical_report.consultation_notes|linebreaks }}</div>
+                                                                </div>
+
+                                                                <div class="mb-3">
+                                                                    <label class="fw-bold text-teal d-block mb-1 small text-uppercase">Diagnosis</label>
+                                                                    <div class="p-3 bg-light rounded text-secondary small border font-monospace">{{ appt.medical_report.diagnosis|linebreaks }}</div>
+                                                                </div>
+
+                                                                <div class="mb-0">
+                                                                    <label class="fw-bold text-teal d-block mb-1 small text-uppercase">Prescribed Medications</label>
+                                                                    <div class="p-3 bg-teal-light text-teal rounded small border border-teal-subtle fw-semibold">{{ appt.medical_report.prescription|linebreaks }}</div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer border-0">
+                                                                <button type="button" class="btn btn-teal w-100 py-2" data-bs-dismiss="modal">Close</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% else %}
+                                                <a href="{% url 'create_medical_report' appt.id %}" class="btn btn-sm btn-teal">
+                                                    <i class="fa-solid fa-file-medical-flag me-1"></i> Attach Report
+                                                </a>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted small">No actions available</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fa-solid fa-box-open text-teal display-3 mb-3"></i>
+                <h4 class="h5 text-secondary">No Reservations Recorded</h4>
+                <p class="text-muted small mb-0">No consultations match the selected query. If filters are active, try clearing them.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,479 @@
+/* Custom Styles for Hospital & Patient Appointment Portal */
+
+/* Google Fonts Import */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --primary: #0d9488;
+    --primary-hover: #0f766e;
+    --primary-light: #f0fdfa;
+    --secondary: #0f172a;
+    --accent: #2563eb;
+    --bg-light: #f8fafc;
+    --card-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 5px 15px -8px rgba(0, 0, 0, 0.05);
+    --hover-shadow: 0 20px 40px -5px rgba(13, 148, 136, 0.15), 0 10px 20px -10px rgba(0, 0, 0, 0.08);
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+    font-family: var(--font-body);
+    background-color: var(--bg-light);
+    color: #334155;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6, .navbar-brand {
+    font-family: var(--font-heading);
+    font-weight: 600;
+}
+
+/* Custom Navigation Bar */
+.navbar-custom {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    transition: var(--transition-smooth);
+}
+
+.navbar-custom .navbar-brand {
+    font-weight: 800;
+    color: var(--secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.navbar-custom .navbar-brand span {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.navbar-custom .nav-link {
+    color: #475569;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: var(--transition-smooth);
+}
+
+.navbar-custom .nav-link:hover, .navbar-custom .nav-link.active {
+    color: var(--primary);
+    background-color: var(--primary-light);
+}
+
+/* Glassmorphism Cards */
+.glass-card {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    transition: var(--transition-smooth);
+}
+
+.glass-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--hover-shadow);
+    border-color: rgba(13, 148, 136, 0.2);
+}
+
+/* Premium Buttons */
+.btn-teal {
+    background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+    color: white;
+    font-family: var(--font-heading);
+    font-weight: 500;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+    transition: var(--transition-smooth);
+}
+
+.btn-teal:hover {
+    background: linear-gradient(135deg, var(--primary-hover), #115e59);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(13, 148, 136, 0.3);
+}
+
+.btn-outline-teal {
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    font-family: var(--font-heading);
+    font-weight: 500;
+    padding: 8px 22px;
+    border-radius: 10px;
+    background: transparent;
+    transition: var(--transition-smooth);
+}
+
+.btn-outline-teal:hover, .btn-outline-teal.active {
+    background-color: var(--primary);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+}
+
+/* Hero Section */
+.hero-section {
+    background: radial-gradient(circle at 10% 20%, rgba(240, 253, 250, 0.7) 0%, rgba(255, 255, 255, 0.9) 90%);
+    padding: 80px 0;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 20px;
+    color: var(--secondary);
+}
+
+.hero-title span {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
+/* Grid Info Stats */
+.stat-card {
+    text-align: center;
+    padding: 24px;
+    border-radius: 16px;
+    background: white;
+    box-shadow: var(--card-shadow);
+    transition: var(--transition-smooth);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Interactive Time Slots Scheduler */
+.slots-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.slot-btn {
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+    background: white;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #475569;
+    transition: var(--transition-smooth);
+}
+
+.slot-btn:hover:not(.disabled) {
+    border-color: var(--primary);
+    color: var(--primary);
+    background-color: var(--primary-light);
+    transform: translateY(-2px);
+}
+
+.slot-btn.selected {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+}
+
+.slot-btn.disabled {
+    background-color: #f1f5f9;
+    border-color: #e2e8f0;
+    color: #cbd5e1;
+    cursor: not-allowed;
+    text-decoration: line-through;
+}
+
+/* Form Styles */
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label {
+    color: var(--primary);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 0.25rem rgba(13, 148, 136, 0.15);
+}
+
+/* Status Badges */
+.badge-status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+/* Dashboard Sidebar & Views */
+.dashboard-sidebar {
+    background-color: white;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--card-shadow);
+}
+
+.dashboard-user-card {
+    text-align: center;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+}
+
+.dashboard-user-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.25rem;
+    font-weight: 800;
+    margin: 0 auto 12px;
+}
+
+/* Footer styling */
+footer {
+    margin-top: auto;
+    background-color: var(--secondary);
+    color: #94a3b8;
+    padding: 40px 0 20px;
+    border-top: 1px solid #1e293b;
+}
+
+footer a {
+    color: #cbd5e1;
+    text-decoration: none;
+    transition: var(--transition-smooth);
+}
+
+footer a:hover {
+    color: var(--primary);
+}
+
+/* Teal Utility Classes (used for badges and icons across templates) */
+.text-teal {
+    color: var(--primary) !important;
+}
+
+.bg-teal-light {
+    background-color: var(--primary-light) !important;
+}
+
+.border-teal-subtle {
+    border-color: rgba(13, 148, 136, 0.3) !important;
+}
+
+/* Department Badge on Doctor Cards */
+.dept-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 30px;
+    background-color: var(--primary-light);
+    color: var(--primary);
+    border: 1px solid rgba(13, 148, 136, 0.3);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+/* Department Badge Filter */
+.dept-pill {
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    background-color: white;
+    color: #475569;
+}
+
+.dept-pill:hover, .dept-pill.active {
+    background-color: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+}
+
+/* Interactive Micro-animations */
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}
+
+.animated-float {
+    animation: float 4s ease-in-out infinite;
+}
+
+/* Redesigned Premium Footer */
+.footer-enriched {
+    background-color: #0b1329 !important; /* Premium deep dark slate */
+    color: #94a3b8;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.text-muted-custom {
+    color: #94a3b8 !important;
+}
+
+/* Footer Link with Slide-in Effect */
+.footer-link {
+    color: #94a3b8;
+    text-decoration: none;
+    transition: var(--transition-smooth);
+    display: inline-block;
+}
+
+.footer-link:hover {
+    color: var(--primary) !important;
+    transform: translateX(5px);
+}
+
+/* Special logout hover color */
+.footer-link.text-danger:hover {
+    color: #ef4444 !important;
+}
+
+/* Social Media Icons & Hover Effects */
+.social-icons {
+    display: inline-flex;
+    gap: 20px;
+    vertical-align: middle;
+}
+
+.social-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: #1e293b;
+    color: #cbd5e1;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-size: 0.95rem;
+}
+
+.social-icon:hover {
+    color: white !important;
+    transform: translateY(-4px) scale(1.1);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
+}
+
+/* Brand specific hover gradients/colors */
+.social-icon.facebook:hover {
+    background: #1877f2;
+}
+
+.social-icon.instagram:hover {
+    background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aec 90%);
+}
+
+.social-icon.linkedin:hover {
+    background: #0a66c2;
+}
+
+.social-icon.twitter:hover {
+    background: #0f1419;
+}
+
+.social-icon.youtube:hover {
+    background: #ff0000;
+}
+
+/* Emergency Helpline Box styling */
+.emergency-box {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(220, 38, 38, 0.03) 100%);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    transition: var(--transition-smooth);
+}
+
+.emergency-box:hover {
+    border-color: rgba(239, 68, 68, 0.45);
+    box-shadow: 0 8px 24px rgba(239, 68, 68, 0.15) !important;
+    transform: translateY(-2px);
+}
+
+.emergency-box .btn-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    border: none;
+    box-shadow: 0 4px 10px rgba(239, 68, 68, 0.2);
+    transition: var(--transition-smooth);
+}
+
+.emergency-box .btn-danger:hover {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    box-shadow: 0 6px 15px rgba(239, 68, 68, 0.3);
+    transform: translateY(-1px);
+}
+
+/* Back to Top Button */
+#back-to-top {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #cbd5e1;
+    transition: var(--transition-smooth);
+}
+
+#back-to-top:hover {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: white !important;
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+}
+
+#back-to-top i {
+    transition: transform 0.3s ease;
+}
+
+#back-to-top:hover i {
+    transform: translateY(-3px);
+}
+

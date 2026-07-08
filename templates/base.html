@@ -1,0 +1,175 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hospital & Patient Appointment Portal{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons CDN -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Premium Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fa-solid fa-house-chimney-medical text-teal fs-3"></i>
+                <span>CarePulse</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" 
+                    aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'doctor_list' %}active{% endif %}" href="{% url 'doctor_list' %}">Our Doctors</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'book_appointment' %}active{% endif %}" href="{% url 'book_appointment' %}">Book Appointment</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    {% if user.is_authenticated %}
+                        <div class="dropdown">
+                            <a class="btn btn-outline-teal dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-solid fa-user-circle fs-5"></i>
+                                <span>Hello, {{ user.first_name|default:user.username }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" aria-labelledby="userDropdown">
+                                <li><a class="dropdown-item" href="{% url 'dashboard' %}"><i class="fa-solid fa-chart-line me-2"></i>Dashboard</a></li>
+                                {% if user.is_staff or user.is_superuser %}
+                                    <li><a class="dropdown-item text-primary" href="{% url 'admin_dashboard' %}"><i class="fa-solid fa-user-shield me-2"></i>Staff Portal</a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="fa-solid fa-sign-out-alt me-2"></i>Logout</a></li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline-teal px-4">Login</a>
+                        <a href="{% url 'register' %}" class="btn btn-teal px-4">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Bootstrap Success/Error Messages Alert Banner -->
+    {% if messages %}
+        <div class="container mt-4">
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %} alert-dismissible fade show shadow-sm border-0 rounded-3" role="alert">
+                    <div class="d-flex align-items-center gap-2">
+                        {% if message.tags == 'error' %}
+                            <i class="fa-solid fa-circle-exclamation fs-5"></i>
+                        {% elif message.tags == 'success' %}
+                            <i class="fa-solid fa-circle-check fs-5"></i>
+                        {% else %}
+                            <i class="fa-solid fa-circle-info fs-5"></i>
+                        {% endif %}
+                        <span>{{ message }}</span>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content Area -->
+    <main class="py-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Professional Footer -->
+    <footer class="footer-enriched py-5 mt-5">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Column 1: Hospital Branding & Description -->
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="text-white mb-3"><i class="fa-solid fa-house-chimney-medical text-teal me-2"></i>CarePulse</h5>
+                    <p class="small text-muted-custom mb-4">CarePulse is a modern healthcare appointment platform that connects patients with experienced doctors through a secure and easy-to-use appointment management system.</p>
+                </div>
+
+                <!-- Column 2: Quick Links -->
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="text-white mb-3 border-start border-teal border-3 ps-2">Quick Links</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2"><a href="{% url 'home' %}" class="footer-link"><i class="fa-solid fa-chevron-right me-1 small"></i>Home</a></li>
+                        <li class="mb-2"><a href="{% url 'doctor_list' %}" class="footer-link"><i class="fa-solid fa-chevron-right me-1 small"></i>Our Doctors</a></li>
+                        <li class="mb-2"><a href="{% url 'book_appointment' %}" class="footer-link"><i class="fa-solid fa-chevron-right me-1 small"></i>Book Appointment</a></li>
+                        {% if user.is_authenticated %}
+                            <li class="mb-2"><a href="{% url 'dashboard' %}" class="footer-link"><i class="fa-solid fa-chevron-right me-1 small"></i>Patient Dashboard</a></li>
+                            <li class="mb-2"><a href="{% url 'logout' %}" class="footer-link text-danger"><i class="fa-solid fa-chevron-right me-1 small"></i>Logout</a></li>
+                        {% else %}
+                            <li class="mb-2"><a href="{% url 'login' %}" class="footer-link"><i class="fa-solid fa-chevron-right me-1 small"></i>Login</a></li>
+                            <li class="mb-2"><a href="{% url 'register' %}" class="footer-link"><i class="fa-solid fa-chevron-right me-1 small"></i>Register</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <!-- Column 3: Departments -->
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="text-white mb-3 border-start border-teal border-3 ps-2">Departments</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="{% url 'doctor_list' %}?department=Cardiology" class="footer-link">❤️ Cardiology</a></li>
+                        <li class="mb-2"><a href="{% url 'doctor_list' %}?department=Pediatrics" class="footer-link">👶 Pediatrics</a></li>
+                        <li class="mb-2"><a href="{% url 'doctor_list' %}?department=Orthopedics" class="footer-link">🦴 Orthopedics</a></li>
+                        <li class="mb-2"><a href="{% url 'doctor_list' %}?department=Neurology" class="footer-link">🧠 Neurology</a></li>
+                        <li class="mb-2"><a href="{% url 'doctor_list' %}?department=General Medicine" class="footer-link">🩺 General Medicine</a></li>
+                        <li class="mb-2"><a href="{% url 'doctor_list' %}?department=Dermatology" class="footer-link">🧴 Dermatology</a></li>
+                        <li class="mb-2"><a href="{% url 'doctor_list' %}?department=Ophthalmology" class="footer-link">👁️ Ophthalmology</a></li>
+                        <li class="mb-2"><a href="{% url 'doctor_list' %}?department=Psychiatry" class="footer-link">🧠 Psychiatry</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 4: Patient Services -->
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="text-white mb-3 border-start border-teal border-3 ps-2">Patient Services</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="{% url 'doctor_list' %}" class="footer-link"><i class="fa-solid fa-user-doctor me-2"></i>Find Doctors</a></li>
+                        <li class="mb-2"><a href="{% url 'book_appointment' %}" class="footer-link"><i class="fa-solid fa-calendar-plus me-2"></i>Book Consultation</a></li>
+                        <li class="mb-2"><a href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}" class="footer-link"><i class="fa-solid fa-file-medical me-2"></i>Medical Reports</a></li>
+                        <li class="mb-2"><a href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}" class="footer-link"><i class="fa-solid fa-clock-rotate-left me-2"></i>Appointment History</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 5: Contact & Emergency -->
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-white mb-3 border-start border-teal border-3 ps-2">Contact Us</h6>
+                    <div class="small text-muted-custom mb-3">
+                        <p class="mb-2"><i class="fa-solid fa-location-dot text-teal me-2"></i>CarePulse Headquarters,<br><span class="ps-4">Medical District, New York</span></p>
+                        <p class="mb-2"><i class="fa-solid fa-phone text-teal me-2"></i>+1 (555) 019-2834</p>
+                        <p class="mb-2"><i class="fa-solid fa-envelope text-teal me-2"></i>support@carepulse.com</p>
+                        <p class="mb-0"><i class="fa-solid fa-clock text-teal me-2"></i>Mon – Sat: 8:00 AM – 8:00 PM</p>
+                    </div>
+
+                    <div class="emergency-box p-3 rounded shadow-sm mt-4">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="fs-4">🚑</span>
+                            <h6 class="text-white mb-0 text-uppercase fw-bold text-danger">Emergency Helpline</h6>
+                        </div>
+                        <p class="small text-muted-custom mb-2">24x7 Critical & Emergency Care</p>
+                        <a href="tel:+15559110000" class="btn btn-danger btn-sm w-100 fw-bold fs-6"><i class="fa-solid fa-phone-flip me-2"></i>+1 (555) 911-0000</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS CDN (includes Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
